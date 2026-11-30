@@ -3,6 +3,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { authRouter, requireAuth } from './auth.js';
 import { config } from './config.js';
 import { migrate } from './db.js';
+import { patientsRouter } from './routes/patients.js';
 import { visitsRouter } from './routes/visits.js';
 import { seedIfEmpty } from './seed.js';
 
@@ -13,6 +14,7 @@ app.use(express.json());
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRouter);
 app.use('/api/visits', requireAuth, visitsRouter);
+app.use('/api/patients', requireAuth, patientsRouter);
 
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   console.error(err);

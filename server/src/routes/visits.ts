@@ -3,7 +3,7 @@ import { query } from '../db.js';
 
 export const visitsRouter = Router();
 
-const VISIT_COLUMNS = `v.id, v.patient_name, v.scheduled_at, v.visit_type, v.duration_minutes, v.reason, v.status`;
+const VISIT_COLUMNS = `v.id, v.patient_id, COALESCE(p.name, v.patient_name) AS patient_name, v.scheduled_at, v.visit_type, v.duration_minutes, v.reason, v.status`;
 
 function dayBounds() {
   const start = new Date();
@@ -26,12 +26,12 @@ visitsRouter.get('/', async (req, res) => {
     where += ` AND v.scheduled_at >= $2`;
     params.push(end);
   }
-  const rows = await query(`SELECT ${VISIT_COLUMNS} FROM visits v WHERE ${where} ORDER BY v.scheduled_at LIMIT 200`, params);
+  const rows = await query(`SELECT ${VISIT_COLUMNS} FROM visits v LEFT JOIN patients p ON p.id = v.patient_id WHERE ${where} ORDER BY v.scheduled_at LIMIT 200`, params);
   res.json(rows);
 });
 
 visitsRouter.get('/:id', async (req, res) => {
-  const [visit] = await query(`SELECT ${VISIT_COLUMNS} FROM visits v WHERE v.id = $1 AND v.clinic_id = $2`, [
+  const [visit] = await query(`SELECT ${VISIT_COLUMNS} FROM visits v LEFT JOIN patients p ON p.id = v.patient_id WHERE v.id = $1 AND v.clinic_id = $2`, [
     req.params.id,
     req.user.clinicId,
   ]);

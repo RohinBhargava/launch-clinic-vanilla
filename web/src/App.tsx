@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
 import { api, getToken, setToken, type User } from './api';
 import { Login } from './pages/Login';
+import { Patients } from './pages/Patients';
 import { Visits } from './pages/Visits';
 
-const pages = [{ id: 'visits', label: 'Visits', render: () => <Visits /> }];
+const pages = [
+  { id: 'visits', label: 'Visits', render: () => <Visits /> },
+  { id: 'patients', label: 'Patients', render: () => <Patients /> },
+];
 
 export function App() {
   const [user, setUser] = useState<User | null>(null);

@@ -28,3 +28,16 @@ CREATE TABLE IF NOT EXISTS visits (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS visits_clinic_time ON visits (clinic_id, scheduled_at);
+
+-- patients
+CREATE TABLE IF NOT EXISTS patients (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  clinic_id uuid NOT NULL REFERENCES clinics(id),
+  name text NOT NULL,
+  date_of_birth date NOT NULL,
+  phone text,
+  email text,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS patients_clinic ON patients (clinic_id);
+ALTER TABLE visits ADD COLUMN IF NOT EXISTS patient_id uuid REFERENCES patients(id);

@@ -25,12 +25,20 @@ export async function seed() {
       c.user,
       hash,
     ]);
+    const patients = await query(
+      `INSERT INTO patients (clinic_id, name, date_of_birth, phone, email) VALUES
+       ($1, 'Juniper Fakewell', '1984-03-12', '555-0101', 'juniper.fakewell@example.com'),
+       ($1, 'Otis Pretendson', '1971-11-02', '555-0102', 'otis.pretendson@example.com'),
+       ($1, 'Wren Madeupton', '1996-07-25', '555-0103', 'wren.madeupton@example.com')
+       RETURNING id`,
+      [clinic.id],
+    );
     await query(
-      `INSERT INTO visits (clinic_id, patient_name, scheduled_at, visit_type, duration_minutes, reason) VALUES
-       ($1, 'Juniper Fakewell', $2, 'follow-up', 30, 'Blood pressure check'),
-       ($1, 'Otis Pretendson', $3, 'new-patient', 45, 'First visit'),
-       ($1, 'Wren Madeupton', $4, 'telehealth', 20, 'Medication questions')`,
-      [clinic.id, at(0, 9), at(0, 14, 30), at(1, 10)],
+      `INSERT INTO visits (clinic_id, patient_id, scheduled_at, visit_type, duration_minutes, reason) VALUES
+       ($1, $2, $5, 'follow-up', 30, 'Blood pressure check'),
+       ($1, $3, $6, 'new-patient', 45, 'First visit'),
+       ($1, $4, $7, 'telehealth', 20, 'Medication questions')`,
+      [clinic.id, patients[0].id, patients[1].id, patients[2].id, at(0, 9), at(0, 14, 30), at(1, 10)],
     );
   }
 }

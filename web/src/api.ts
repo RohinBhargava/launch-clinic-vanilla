@@ -25,8 +25,11 @@ export async function api<T = any>(path: string, options: { method?: string; bod
 
 export type User = { id: string; clinicId: string; email: string; name: string; role: string; clinicName: string };
 
+export type Patient = { id: string; name: string; date_of_birth: string; phone: string | null; email: string | null };
+
 export type Visit = {
   id: string;
+  patient_id: string | null;
   patient_name: string;
   scheduled_at: string;
   visit_type: string;
