@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, getToken, setToken, type User } from './api';
+import { Assistant } from './pages/Assistant';
 import { Login } from './pages/Login';
 import { Patients } from './pages/Patients';
 import { Visits } from './pages/Visits';
@@ -7,6 +8,7 @@ import { Visits } from './pages/Visits';
 const pages = [
   { id: 'visits', label: 'Visits', render: () => <Visits /> },
   { id: 'patients', label: 'Patients', render: () => <Patients /> },
+  { id: 'assistant', label: 'Assistant', render: () => <Assistant /> },
 ];
 
 export function App() {
