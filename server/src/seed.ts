@@ -43,8 +43,22 @@ export async function seed() {
   }
 }
 
+export async function seedProducts() {
+  await query(
+    `INSERT INTO products (name, description, price_cents) VALUES
+     ('Digital thermometer', 'Reads in ten seconds.', 1499),
+     ('Blood pressure cuff', 'Upper-arm cuff with a large display.', 3999),
+     ('Vitamin D3, 90 tablets', 'One a day.', 1299),
+     ('Reusable ice pack', 'Soft gel pack with a cloth sleeve.', 899),
+     ('First aid kit', 'Bandages, gauze, tape and wipes in a zip case.', 2499),
+     ('Wrist brace', 'Adjustable, fits either hand.', 1899)
+     ON CONFLICT (name) DO NOTHING`,
+  );
+}
+
 export async function seedIfEmpty() {
   const [{ count }] = await query(`SELECT count(*)::int AS count FROM clinics`);
+  await seedProducts();
   if (count > 0) return;
   await seed();
   console.log(`Seeded demo data. Sign in with frontdesk@maple.example.com / ${DEMO_PASSWORD}`);
@@ -54,6 +68,7 @@ export async function seedIfEmpty() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await migrate();
   await query(`TRUNCATE clinics CASCADE`);
+  await seedProducts();
   await seed();
   console.log('Demo data loaded.');
   await pool.end();

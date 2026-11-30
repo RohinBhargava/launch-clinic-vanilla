@@ -3,18 +3,20 @@ import { api, getToken, setToken, type User } from './api';
 import { Assistant } from './pages/Assistant';
 import { Login } from './pages/Login';
 import { Patients } from './pages/Patients';
+import { Shop } from './pages/Shop';
 import { Visits } from './pages/Visits';
 
 const pages = [
   { id: 'visits', label: 'Visits', render: () => <Visits /> },
   { id: 'patients', label: 'Patients', render: () => <Patients /> },
   { id: 'assistant', label: 'Assistant', render: () => <Assistant /> },
+  { id: 'shop', label: 'Shop', render: () => <Shop /> },
 ];
 
 export function App() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(!!getToken());
-  const [page, setPage] = useState('visits');
+  const [page, setPage] = useState(window.location.search.includes('order=') ? 'shop' : 'visits');
 
   useEffect(() => {
     if (!getToken()) return;

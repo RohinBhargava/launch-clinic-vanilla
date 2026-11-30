@@ -6,6 +6,7 @@ import { migrate } from './db.js';
 import { startReminderTimer } from './reminders.js';
 import { assistantRouter } from './routes/assistant.js';
 import { patientsRouter } from './routes/patients.js';
+import { shopRouter } from './routes/shop.js';
 import { visitsRouter } from './routes/visits.js';
 import { seedIfEmpty } from './seed.js';
 
@@ -18,6 +19,7 @@ app.use('/api/auth', authRouter);
 app.use('/api/visits', requireAuth, visitsRouter);
 app.use('/api/patients', requireAuth, patientsRouter);
 app.use('/api/assistant', requireAuth, assistantRouter);
+app.use('/api/shop', requireAuth, shopRouter);
 
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   console.error(err);

@@ -54,3 +54,35 @@ ALTER TABLE visits ADD COLUMN IF NOT EXISTS estimate_cents int;
 
 -- AI summary of the note
 ALTER TABLE visits ADD COLUMN IF NOT EXISTS summary text;
+
+-- shop
+CREATE TABLE IF NOT EXISTS products (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name text NOT NULL UNIQUE,
+  description text NOT NULL DEFAULT '',
+  price_cents int NOT NULL,
+  active boolean NOT NULL DEFAULT true
+);
+CREATE TABLE IF NOT EXISTS cart_items (
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  product_id uuid NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  quantity int NOT NULL DEFAULT 1,
+  PRIMARY KEY (user_id, product_id)
+);
+CREATE TABLE IF NOT EXISTS orders (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  clinic_id uuid NOT NULL REFERENCES clinics(id),
+  user_id uuid NOT NULL REFERENCES users(id),
+  total_cents int NOT NULL,
+  status text NOT NULL DEFAULT 'pending',
+  stripe_session_id text,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS order_items (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  order_id uuid NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  product_id uuid REFERENCES products(id),
+  name text NOT NULL,
+  quantity int NOT NULL,
+  price_cents int NOT NULL
+);
