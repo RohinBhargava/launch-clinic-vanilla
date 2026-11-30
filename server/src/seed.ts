@@ -26,10 +26,10 @@ export async function seed() {
       hash,
     ]);
     const patients = await query(
-      `INSERT INTO patients (clinic_id, name, date_of_birth, phone, email) VALUES
-       ($1, 'Juniper Fakewell', '1984-03-12', '555-0101', 'juniper.fakewell@example.com'),
-       ($1, 'Otis Pretendson', '1971-11-02', '555-0102', 'otis.pretendson@example.com'),
-       ($1, 'Wren Madeupton', '1996-07-25', '555-0103', 'wren.madeupton@example.com')
+      `INSERT INTO patients (clinic_id, name, date_of_birth, phone, email, insured) VALUES
+       ($1, 'Juniper Fakewell', '1984-03-12', '555-0101', 'juniper.fakewell@example.com', true),
+       ($1, 'Otis Pretendson', '1971-11-02', '555-0102', 'otis.pretendson@example.com', false),
+       ($1, 'Wren Madeupton', '1996-07-25', '555-0103', 'wren.madeupton@example.com', true)
        RETURNING id`,
       [clinic.id],
     );

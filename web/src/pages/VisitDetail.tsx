@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Estimate } from './Estimate';
 import { api, day, time, visitTypes, type Visit } from '../api';
 
 export function VisitDetail({ id, onChanged, onClose }: { id: string; onChanged: () => void; onClose: () => void }) {
@@ -68,6 +69,8 @@ export function VisitDetail({ id, onChanged, onClose }: { id: string; onChanged:
               )}
             </div>
           )}
+
+          <Estimate visit={visit} onChanged={onChanged} />
 
           <h3>Note</h3>
           <textarea style={{ width: '100%' }} value={note} maxLength={2000} onChange={e => setNote(e.target.value)} />

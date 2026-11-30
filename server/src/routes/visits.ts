@@ -1,12 +1,13 @@
 import { Router } from 'express';
 import { query } from '../db.js';
+import { estimate } from '../pricing.js';
 import { getReminderVisit, sendReminder } from '../reminders.js';
 
 export const visitsRouter = Router();
 
 const VISIT_TYPES = ['new-patient', 'follow-up', 'telehealth', 'procedure'];
 
-const VISIT_COLUMNS = `v.id, v.patient_id, COALESCE(p.name, v.patient_name) AS patient_name, v.scheduled_at, v.visit_type, v.duration_minutes, v.reason, v.status, v.note, v.reminder_sent_at`;
+const VISIT_COLUMNS = `v.id, v.patient_id, COALESCE(p.name, v.patient_name) AS patient_name, v.scheduled_at, v.visit_type, v.duration_minutes, v.reason, v.status, v.note, v.reminder_sent_at, v.estimate_cents, COALESCE(p.insured, false) AS patient_insured`;
 
 function dayBounds() {
   const start = new Date();
@@ -99,4 +100,14 @@ visitsRouter.post('/:id/remind', async (req, res) => {
   if (!visit) return res.status(404).json({ error: 'Visit not found.' });
   const sent = await sendReminder(visit);
   res.json({ sent, visit: await getVisit(visit.id, req.user.clinicId) });
+});
+
+// Price estimate. Uses the patient's insured flag unless the caller says otherwise.
+visitsRouter.post('/:id/estimate', async (req, res) => {
+  const visit = await getVisit(req.params.id, req.user.clinicId);
+  if (!visit) return res.status(404).json({ error: 'Visit not found.' });
+  const insured = typeof req.body?.insured === 'boolean' ? req.body.insured : visit.patient_insured;
+  const result = estimate(visit.visit_type, visit.duration_minutes, insured);
+  await query(`UPDATE visits SET estimate_cents = $2 WHERE id = $1`, [visit.id, result.totalCents]);
+  res.json({ visitId: visit.id, ...result });
 });

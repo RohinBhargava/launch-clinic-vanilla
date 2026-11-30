@@ -47,3 +47,7 @@ ALTER TABLE visits ADD COLUMN IF NOT EXISTS note text;
 
 -- reminders
 ALTER TABLE visits ADD COLUMN IF NOT EXISTS reminder_sent_at timestamptz;
+
+-- price estimates
+ALTER TABLE patients ADD COLUMN IF NOT EXISTS insured boolean NOT NULL DEFAULT false;
+ALTER TABLE visits ADD COLUMN IF NOT EXISTS estimate_cents int;

@@ -25,7 +25,7 @@ export async function api<T = any>(path: string, options: { method?: string; bod
 
 export type User = { id: string; clinicId: string; email: string; name: string; role: string; clinicName: string };
 
-export type Patient = { id: string; name: string; date_of_birth: string; phone: string | null; email: string | null };
+export type Patient = { id: string; name: string; date_of_birth: string; phone: string | null; email: string | null; insured: boolean };
 
 export type Visit = {
   id: string;
@@ -38,6 +38,8 @@ export type Visit = {
   status: 'scheduled' | 'completed' | 'cancelled';
   note: string | null;
   reminder_sent_at: string | null;
+  estimate_cents: number | null;
+  patient_insured: boolean;
 };
 
 export const visitTypes: Record<string, string> = {

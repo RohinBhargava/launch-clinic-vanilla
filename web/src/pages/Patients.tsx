@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, type Patient } from '../api';
 
-const empty = { name: '', dateOfBirth: '', phone: '', email: '' };
+const empty = { name: '', dateOfBirth: '', phone: '', email: '', insured: false };
 
 export function Patients() {
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -39,6 +39,7 @@ export function Patients() {
               <th>Date of birth</th>
               <th>Phone</th>
               <th>Email</th>
+              <th>Insured</th>
             </tr>
           </thead>
           <tbody>
@@ -48,6 +49,7 @@ export function Patients() {
                 <td className="mono">{p.date_of_birth}</td>
                 <td className="mono">{p.phone}</td>
                 <td>{p.email}</td>
+                <td>{p.insured ? 'Yes' : 'No'}</td>
               </tr>
             ))}
           </tbody>
@@ -86,6 +88,10 @@ export function Patients() {
         <label>
           Email
           <input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={form.insured} onChange={e => setForm({ ...form, insured: e.target.checked })} />
+          Has insurance
         </label>
         <button className="primary">Add patient</button>
         {error && <p className="error">{error}</p>}
