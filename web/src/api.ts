@@ -39,6 +39,7 @@ export type Visit = {
   note: string | null;
   reminder_sent_at: string | null;
   estimate_cents: number | null;
+  summary: string | null;
   patient_insured: boolean;
 };
 

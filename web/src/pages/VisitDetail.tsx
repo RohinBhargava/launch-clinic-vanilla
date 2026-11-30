@@ -7,6 +7,7 @@ export function VisitDetail({ id, onChanged, onClose }: { id: string; onChanged:
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
+  const [summarizing, setSummarizing] = useState(false);
 
   const update = (v: Visit) => {
     setVisit(v);
@@ -85,6 +86,21 @@ export function VisitDetail({ id, onChanged, onClose }: { id: string; onChanged:
             >
               Save note
             </button>
+            <button
+              disabled={!visit.note || summarizing}
+              onClick={() =>
+                run(async () => {
+                  setSummarizing(true);
+                  try {
+                    update(await api<Visit>(`/visits/${id}/summary`, { method: 'POST' }));
+                  } finally {
+                    setSummarizing(false);
+                  }
+                })
+              }
+            >
+              {summarizing ? 'Writing…' : 'Summarize for patient'}
+            </button>
             {saved && <span className="ok">Saved</span>}
             <span className="grow" />
             {visit.status === 'scheduled' && (
@@ -99,6 +115,12 @@ export function VisitDetail({ id, onChanged, onClose }: { id: string; onChanged:
               </button>
             )}
           </div>
+          {visit.summary && (
+            <>
+              <h3>Summary for the patient</h3>
+              <p>{visit.summary}</p>
+            </>
+          )}
         </>
       )}
     </aside>

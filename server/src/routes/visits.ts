@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { summarizeNote } from '../ai.js';
 import { query } from '../db.js';
 import { estimate } from '../pricing.js';
 import { getReminderVisit, sendReminder } from '../reminders.js';
@@ -7,7 +8,7 @@ export const visitsRouter = Router();
 
 const VISIT_TYPES = ['new-patient', 'follow-up', 'telehealth', 'procedure'];
 
-const VISIT_COLUMNS = `v.id, v.patient_id, COALESCE(p.name, v.patient_name) AS patient_name, v.scheduled_at, v.visit_type, v.duration_minutes, v.reason, v.status, v.note, v.reminder_sent_at, v.estimate_cents, COALESCE(p.insured, false) AS patient_insured`;
+const VISIT_COLUMNS = `v.id, v.patient_id, COALESCE(p.name, v.patient_name) AS patient_name, v.scheduled_at, v.visit_type, v.duration_minutes, v.reason, v.status, v.note, v.reminder_sent_at, v.estimate_cents, v.summary, COALESCE(p.insured, false) AS patient_insured`;
 
 function dayBounds() {
   const start = new Date();
@@ -110,4 +111,14 @@ visitsRouter.post('/:id/estimate', async (req, res) => {
   const result = estimate(visit.visit_type, visit.duration_minutes, insured);
   await query(`UPDATE visits SET estimate_cents = $2 WHERE id = $1`, [visit.id, result.totalCents]);
   res.json({ visitId: visit.id, ...result });
+});
+
+// Plain-language summary of the visit note for the patient.
+visitsRouter.post('/:id/summary', async (req, res) => {
+  const visit = await getVisit(req.params.id, req.user.clinicId);
+  if (!visit) return res.status(404).json({ error: 'Visit not found.' });
+  if (!visit.note) return res.status(400).json({ error: 'Add a note to this visit first.' });
+  const summary = await summarizeNote(visit.note, visit.patient_name, visit.visit_type);
+  await query(`UPDATE visits SET summary = $2 WHERE id = $1`, [visit.id, summary]);
+  res.json(await getVisit(visit.id, req.user.clinicId));
 });
