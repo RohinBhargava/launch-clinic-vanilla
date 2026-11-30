@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: launch-clinic-vanilla-postgres
+    environment:
+      POSTGRES_USER: clinic
+      POSTGRES_PASSWORD: clinic
+      POSTGRES_DB: clinic
+    ports:
+      - "55433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

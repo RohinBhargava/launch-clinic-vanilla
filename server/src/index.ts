@@ -1,0 +1,24 @@
+import cors from 'cors';
+import express, { type NextFunction, type Request, type Response } from 'express';
+import { authRouter, requireAuth } from './auth.js';
+import { config } from './config.js';
+import { migrate } from './db.js';
+import { visitsRouter } from './routes/visits.js';
+import { seedIfEmpty } from './seed.js';
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+app.get('/api/health', (_req, res) => res.json({ ok: true }));
+app.use('/api/auth', authRouter);
+app.use('/api/visits', requireAuth, visitsRouter);
+
+app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  console.error(err);
+  res.status(500).json({ error: err.message || 'Something went wrong.' });
+});
+
+await migrate();
+await seedIfEmpty();
+app.listen(config.port, () => console.log(`API listening on http://localhost:${config.port}`));
