@@ -49,6 +49,26 @@ export function VisitDetail({ id, onChanged, onClose }: { id: string; onChanged:
           </p>
           <p className="muted">{visit.reason}</p>
 
+          {visit.status === 'scheduled' && (
+            <div className="row">
+              <button
+                onClick={() =>
+                  run(async () => {
+                    const result = await api<{ visit: Visit }>(`/visits/${id}/remind`, { method: 'POST' });
+                    update(result.visit);
+                  })
+                }
+              >
+                Send reminder now
+              </button>
+              {visit.reminder_sent_at && (
+                <span className="muted">
+                  Reminder sent {day(visit.reminder_sent_at)} {time(visit.reminder_sent_at)}
+                </span>
+              )}
+            </div>
+          )}
+
           <h3>Note</h3>
           <textarea style={{ width: '100%' }} value={note} maxLength={2000} onChange={e => setNote(e.target.value)} />
           <div className="row" style={{ marginTop: 8 }}>

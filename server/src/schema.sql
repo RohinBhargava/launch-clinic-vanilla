@@ -44,3 +44,6 @@ ALTER TABLE visits ADD COLUMN IF NOT EXISTS patient_id uuid REFERENCES patients(
 
 -- front desk: notes
 ALTER TABLE visits ADD COLUMN IF NOT EXISTS note text;
+
+-- reminders
+ALTER TABLE visits ADD COLUMN IF NOT EXISTS reminder_sent_at timestamptz;

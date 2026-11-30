@@ -1,11 +1,12 @@
 import { Router } from 'express';
 import { query } from '../db.js';
+import { getReminderVisit, sendReminder } from '../reminders.js';
 
 export const visitsRouter = Router();
 
 const VISIT_TYPES = ['new-patient', 'follow-up', 'telehealth', 'procedure'];
 
-const VISIT_COLUMNS = `v.id, v.patient_id, COALESCE(p.name, v.patient_name) AS patient_name, v.scheduled_at, v.visit_type, v.duration_minutes, v.reason, v.status, v.note`;
+const VISIT_COLUMNS = `v.id, v.patient_id, COALESCE(p.name, v.patient_name) AS patient_name, v.scheduled_at, v.visit_type, v.duration_minutes, v.reason, v.status, v.note, v.reminder_sent_at`;
 
 function dayBounds() {
   const start = new Date();
@@ -90,4 +91,12 @@ visitsRouter.put('/:id/note', async (req, res) => {
   ]);
   if (!row) return res.status(404).json({ error: 'Visit not found.' });
   res.json(await getVisit(row.id, req.user.clinicId));
+});
+
+// Send the reminder for one visit right now.
+visitsRouter.post('/:id/remind', async (req, res) => {
+  const visit = await getReminderVisit(req.params.id, req.user.clinicId);
+  if (!visit) return res.status(404).json({ error: 'Visit not found.' });
+  const sent = await sendReminder(visit);
+  res.json({ sent, visit: await getVisit(visit.id, req.user.clinicId) });
 });

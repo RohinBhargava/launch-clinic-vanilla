@@ -37,6 +37,7 @@ export type Visit = {
   reason: string;
   status: 'scheduled' | 'completed' | 'cancelled';
   note: string | null;
+  reminder_sent_at: string | null;
 };
 
 export const visitTypes: Record<string, string> = {

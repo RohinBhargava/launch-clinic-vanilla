@@ -3,6 +3,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { authRouter, requireAuth } from './auth.js';
 import { config } from './config.js';
 import { migrate } from './db.js';
+import { startReminderTimer } from './reminders.js';
 import { patientsRouter } from './routes/patients.js';
 import { visitsRouter } from './routes/visits.js';
 import { seedIfEmpty } from './seed.js';
@@ -23,4 +24,5 @@ app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
 
 await migrate();
 await seedIfEmpty();
+startReminderTimer();
 app.listen(config.port, () => console.log(`API listening on http://localhost:${config.port}`));
