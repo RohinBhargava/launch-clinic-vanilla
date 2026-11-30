@@ -36,6 +36,7 @@ export type Visit = {
   duration_minutes: number;
   reason: string;
   status: 'scheduled' | 'completed' | 'cancelled';
+  note: string | null;
 };
 
 export const visitTypes: Record<string, string> = {

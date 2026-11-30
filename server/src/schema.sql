@@ -41,3 +41,6 @@ CREATE TABLE IF NOT EXISTS patients (
 );
 CREATE INDEX IF NOT EXISTS patients_clinic ON patients (clinic_id);
 ALTER TABLE visits ADD COLUMN IF NOT EXISTS patient_id uuid REFERENCES patients(id);
+
+-- front desk: notes
+ALTER TABLE visits ADD COLUMN IF NOT EXISTS note text;
