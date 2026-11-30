@@ -86,3 +86,35 @@ CREATE TABLE IF NOT EXISTS order_items (
   quantity int NOT NULL,
   price_cents int NOT NULL
 );
+
+-- medical coding
+CREATE TABLE IF NOT EXISTS icd10_codes (
+  code text PRIMARY KEY,
+  description text NOT NULL
+);
+INSERT INTO icd10_codes (code, description) VALUES
+  ('I10', 'Essential (primary) hypertension'),
+  ('E11.9', 'Type 2 diabetes mellitus without complications'),
+  ('E78.5', 'Hyperlipidemia, unspecified'),
+  ('J06.9', 'Acute upper respiratory infection, unspecified'),
+  ('J45.909', 'Unspecified asthma, uncomplicated'),
+  ('R05.9', 'Cough, unspecified'),
+  ('R51.9', 'Headache, unspecified'),
+  ('M54.50', 'Low back pain, unspecified'),
+  ('K21.9', 'Gastro-esophageal reflux disease without esophagitis'),
+  ('N39.0', 'Urinary tract infection, site not specified'),
+  ('F41.1', 'Generalized anxiety disorder'),
+  ('S93.401A', 'Sprain of unspecified ligament of right ankle, initial encounter'),
+  ('Z00.00', 'Encounter for general adult medical examination without abnormal findings'),
+  ('Z23', 'Encounter for immunization')
+ON CONFLICT (code) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS visit_codes (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  visit_id uuid NOT NULL REFERENCES visits(id) ON DELETE CASCADE,
+  code text NOT NULL,
+  kind text NOT NULL,
+  units int NOT NULL DEFAULT 1,
+  UNIQUE (visit_id, kind, code)
+);
+ALTER TABLE visits ADD COLUMN IF NOT EXISTS billed_at timestamptz;

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Coding } from './Coding';
 import { Estimate } from './Estimate';
 import { api, day, time, visitTypes, type Visit } from '../api';
 
@@ -115,6 +116,8 @@ export function VisitDetail({ id, onChanged, onClose }: { id: string; onChanged:
               </button>
             )}
           </div>
+          {visit.status !== 'cancelled' && <Coding visitId={visit.id} />}
+
           {visit.summary && (
             <>
               <h3>Summary for the patient</h3>

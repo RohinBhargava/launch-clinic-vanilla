@@ -5,6 +5,7 @@ import { config } from './config.js';
 import { migrate } from './db.js';
 import { startReminderTimer } from './reminders.js';
 import { assistantRouter } from './routes/assistant.js';
+import { codingRouter } from './routes/coding.js';
 import { patientsRouter } from './routes/patients.js';
 import { shopRouter } from './routes/shop.js';
 import { visitsRouter } from './routes/visits.js';
@@ -20,6 +21,7 @@ app.use('/api/visits', requireAuth, visitsRouter);
 app.use('/api/patients', requireAuth, patientsRouter);
 app.use('/api/assistant', requireAuth, assistantRouter);
 app.use('/api/shop', requireAuth, shopRouter);
+app.use('/api/coding', requireAuth, codingRouter);
 
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   console.error(err);
