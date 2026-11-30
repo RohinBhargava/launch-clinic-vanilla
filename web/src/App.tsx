@@ -47,6 +47,7 @@ export function App() {
           onClick={() => {
             setToken(null);
             setUser(null);
+            setPage('visits');
           }}
         >
           Sign out
